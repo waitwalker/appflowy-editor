@@ -58,10 +58,7 @@ class DeltaTextInputService extends TextInputService with DeltaTextInputClient {
   ) {
     if (_textInputConnection == null ||
         _textInputConnection!.attached == false) {
-      _textInputConnection = TextInput.attach(
-        this,
-        configuration,
-      );
+      _textInputConnection = TextInput.attach(this, configuration);
     }
 
     final formattedValue = textEditingValue.format();
@@ -122,6 +119,8 @@ class DeltaTextInputService extends TextInputService with DeltaTextInputClient {
   @override
   void showAutocorrectionPromptRect(int start, int end) {}
 
+  bool onFocusReceived() => false;
+
   @override
   void showToolbar() {}
 
@@ -148,18 +147,13 @@ class DeltaTextInputService extends TextInputService with DeltaTextInputClient {
       final oldText = currentTextEditingValue.text;
       final selection = currentTextEditingValue.selection;
       final deleteRange = selection.isCollapsed
-          ? TextRange(
-              start: selection.start - 1,
-              end: selection.end,
-            )
+          ? TextRange(start: selection.start - 1, end: selection.end)
           : selection;
       onDelete(
         TextEditingDeltaDeletion(
           oldText: oldText,
           deletedRange: deleteRange,
-          selection: const TextSelection.collapsed(
-            offset: -1,
-          ),
+          selection: const TextSelection.collapsed(offset: -1),
           // just pass a invalid value, because we don't use this selection inside.
           composing: TextRange.empty,
         ),
