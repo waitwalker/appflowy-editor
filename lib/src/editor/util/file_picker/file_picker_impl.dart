@@ -21,19 +21,27 @@ class FilePicker implements FilePickerService {
     bool withReadStream = false,
     bool lockParentWindow = false,
   }) async {
-    final result = await fp.FilePicker.pickFiles(
-      dialogTitle: dialogTitle,
-      initialDirectory: initialDirectory,
-      type: type,
-      allowedExtensions: allowedExtensions,
-      onFileLoading: onFileLoading,
-      allowMultiple: allowMultiple,
-      withData: withData,
-      withReadStream: withReadStream,
-      lockParentWindow: lockParentWindow,
-    );
+    final List<fp.PlatformFile> files;
+    if (allowMultiple) {
+      files = await fp.FilePicker.pickFiles(
+        dialogTitle: dialogTitle,
+        initialDirectory: initialDirectory,
+        type: type,
+        allowedExtensions: allowedExtensions,
+        onFileLoading: onFileLoading,
+      );
+    } else {
+      final file = await fp.FilePicker.pickFile(
+        dialogTitle: dialogTitle,
+        initialDirectory: initialDirectory,
+        type: type,
+        allowedExtensions: allowedExtensions,
+        onFileLoading: onFileLoading,
+      );
+      files = file == null ? const [] : [file];
+    }
 
-    return FilePickerResult(result?.files ?? []);
+    return FilePickerResult(files);
   }
 
   @override
@@ -45,15 +53,18 @@ class FilePicker implements FilePickerService {
     List<String>? allowedExtensions,
     Uint8List? bytes,
     bool lockParentWindow = false,
-  }) {
-    return fp.FilePicker.saveFile(
+  }) async {
+    final uri = await fp.FilePicker.saveFile(
       dialogTitle: dialogTitle,
       fileName: fileName ?? '',
       initialDirectory: initialDirectory,
-      type: type,
       allowedExtensions: allowedExtensions,
       bytes: bytes ?? Uint8List(0),
-      lockParentWindow: lockParentWindow,
     );
+    if (uri == null) {
+      return null;
+    }
+
+    return uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
   }
 }

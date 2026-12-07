@@ -26,12 +26,7 @@ import 'package:printing/printing.dart';
 import 'package:universal_html/html.dart' as html;
 import 'package:universal_platform/universal_platform.dart';
 
-enum ExportFileType {
-  documentJson,
-  markdown,
-  pdf,
-  delta,
-}
+enum ExportFileType { documentJson, markdown, pdf, delta }
 
 extension on ExportFileType {
   String get extension {
@@ -70,11 +65,11 @@ class _HomePageState extends State<HomePage> {
         : rootBundle.loadString('assets/mobile_example.json');
 
     _widgetBuilder = (context) => Editor(
-          jsonString: _jsonString,
-          onEditorStateChange: (editorState) {
-            _editorState = editorState;
-          },
-        );
+      jsonString: _jsonString,
+      onEditorStateChange: (editorState) {
+        _editorState = editorState;
+      },
+    );
   }
 
   @override
@@ -82,14 +77,12 @@ class _HomePageState extends State<HomePage> {
     super.reassemble();
 
     _widgetBuilder = (context) => Editor(
-          jsonString: _jsonString,
-          onEditorStateChange: (editorState) {
-            _editorState = editorState;
-            _jsonString = Future.value(
-              jsonEncode(_editorState.document.toJson()),
-            );
-          },
-        );
+      jsonString: _jsonString,
+      onEditorStateChange: (editorState) {
+        _editorState = editorState;
+        _jsonString = Future.value(jsonEncode(_editorState.document.toJson()));
+      },
+    );
   }
 
   @override
@@ -104,10 +97,7 @@ class _HomePageState extends State<HomePage> {
         surfaceTintColor: Colors.transparent,
         title: const Text('AppFlowy Editor'),
       ),
-      body: SafeArea(
-        maintainBottomViewPadding: true,
-        child: _widgetBuilder(context),
-      ),
+      body: SafeArea(maintainBottomViewPadding: true, child: _widgetBuilder(context)),
     );
   }
 
@@ -119,10 +109,7 @@ class _HomePageState extends State<HomePage> {
           DrawerHeader(
             padding: EdgeInsets.zero,
             margin: EdgeInsets.zero,
-            child: Image.asset(
-              'assets/images/icon.jpeg',
-              fit: BoxFit.fill,
-            ),
+            child: Image.asset('assets/images/icon.jpeg', fit: BoxFit.fill),
           ),
 
           // AppFlowy Editor Demo
@@ -134,151 +121,68 @@ class _HomePageState extends State<HomePage> {
             _loadEditor(context, jsonString);
           }),
           _buildListTile(context, 'With Large Document (10000+ lines)', () {
-            final nodes = List.generate(
-              10000,
-              (index) =>
-                  paragraphNode(text: '$index ${generateRandomString(50)}'),
-            );
+            final nodes = List.generate(10000, (index) => paragraphNode(text: '$index ${generateRandomString(50)}'));
             final editorState = EditorState(
               document: Document(root: pageNode(children: nodes)),
             );
-            final jsonString = Future.value(
-              jsonEncode(editorState.document.toJson()),
-            );
+            final jsonString = Future.value(jsonEncode(editorState.document.toJson()));
             _loadEditor(context, jsonString);
           }),
           _buildListTile(context, 'With Example.html', () async {
-            final htmlString =
-                await rootBundle.loadString('assets/example.html');
+            final htmlString = await rootBundle.loadString('assets/example.html');
             final html = htmlToDocument(htmlString);
-            final jsonString = Future<String>.value(
-              jsonEncode(
-                html.toJson(),
-              ).toString(),
-            );
+            final jsonString = Future<String>.value(jsonEncode(html.toJson()).toString());
             if (context.mounted) {
               _loadEditor(context, jsonString);
             }
           }),
           _buildListTile(context, 'With Empty Document', () {
-            final jsonString = Future<String>.value(
-              jsonEncode(
-                EditorState.blank(withInitialText: true).document.toJson(),
-              ).toString(),
-            );
+            final jsonString = Future<String>.value(jsonEncode(EditorState.blank(withInitialText: true).document.toJson()).toString());
             _loadEditor(context, jsonString);
           }),
 
           // Theme Demo
           _buildSeparator(context, 'Showcases'),
           _buildListTile(context, 'Drag to reorder', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const DragToReorderEditor(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const DragToReorderEditor()));
           }),
           _buildListTile(context, 'Markdown Editor', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const MarkdownEditor(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const MarkdownEditor()));
           }),
           _buildListTile(context, 'Animated Markdown Editor', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const AnimatedMarkdownPage(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const AnimatedMarkdownPage()));
           }),
           _buildListTile(context, 'Auto complete Editor', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const AutoCompleteEditor(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const AutoCompleteEditor()));
           }),
           _buildListTile(context, 'Collab Editor', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CollabEditor(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const CollabEditor()));
           }),
           _buildListTile(context, 'Collab Selection', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CollabSelectionEditor(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const CollabSelectionEditor()));
           }),
           _buildListTile(context, 'Collab Offline', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CollabEditorOffline(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const CollabEditorOffline()));
           }),
           _buildListTile(context, 'Custom Theme', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CustomizeThemeForEditor(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const CustomizeThemeForEditor()));
           }),
           _buildListTile(context, 'RTL', () {
-            final jsonString = rootBundle.loadString(
-              'assets/arabic_example.json',
-            );
-            _loadEditor(
-              context,
-              jsonString,
-              textDirection: TextDirection.rtl,
-            );
+            final jsonString = rootBundle.loadString('assets/arabic_example.json');
+            _loadEditor(context, jsonString, textDirection: TextDirection.rtl);
           }),
           _buildListTile(context, 'Focus Example', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const FocusExampleForEditor(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const FocusExampleForEditor()));
           }),
           _buildListTile(context, 'Editor List', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const EditorList(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const EditorList()));
           }),
           _buildListTile(context, 'Fixed Toolbar', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const FixedToolbarExample(),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const FixedToolbarExample()));
           }),
 
           _buildListTile(context, 'Auto Expand Editor', () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => AutoExpandEditor(
-                  editorState: EditorState.blank(),
-                ),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context) => AutoExpandEditor(editorState: EditorState.blank())));
           }),
 
           // Encoder Demo
@@ -310,21 +214,11 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildListTile(
-    BuildContext context,
-    String text,
-    VoidCallback? onTap,
-  ) {
+  Widget _buildListTile(BuildContext context, String text, VoidCallback? onTap) {
     return ListTile(
       dense: true,
       contentPadding: const EdgeInsets.only(left: 16),
-      title: Text(
-        text,
-        style: const TextStyle(
-          color: Colors.blue,
-          fontSize: 14,
-        ),
-      ),
+      title: Text(text, style: const TextStyle(color: Colors.blue, fontSize: 14)),
       onTap: () {
         Navigator.pop(context);
         onTap?.call();
@@ -337,43 +231,30 @@ class _HomePageState extends State<HomePage> {
       padding: const EdgeInsets.only(left: 16, top: 16, bottom: 4),
       child: Text(
         text,
-        style: const TextStyle(
-          color: Colors.grey,
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-        ),
+        style: const TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold),
       ),
     );
   }
 
-  Future<void> _loadEditor(
-    BuildContext context,
-    Future<String> jsonString, {
-    TextDirection textDirection = TextDirection.ltr,
-  }) async {
+  Future<void> _loadEditor(BuildContext context, Future<String> jsonString, {TextDirection textDirection = TextDirection.ltr}) async {
     final completer = Completer<void>();
     _jsonString = jsonString;
-    setState(
-      () {
-        _widgetBuilder = (context) => Editor(
-              jsonString: _jsonString,
-              onEditorStateChange: (editorState) {
-                _editorState = editorState;
-              },
-              textDirection: textDirection,
-            );
-      },
-    );
+    setState(() {
+      _widgetBuilder = (context) => Editor(
+        jsonString: _jsonString,
+        onEditorStateChange: (editorState) {
+          _editorState = editorState;
+        },
+        textDirection: textDirection,
+      );
+    });
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       completer.complete();
     });
     return completer.future;
   }
 
-  void _exportFile(
-    EditorState editorState,
-    ExportFileType fileType,
-  ) async {
+  void _exportFile(EditorState editorState, ExportFileType fileType) async {
     var result = '';
 
     switch (fileType) {
@@ -393,73 +274,48 @@ class _HomePageState extends State<HomePage> {
 
     if (kIsWeb) {
       final blob = html.Blob([result], 'text/plain', 'native');
-      html.AnchorElement(
-        href: html.Url.createObjectUrlFromBlob(blob).toString(),
-      )
+      html.AnchorElement(href: html.Url.createObjectUrlFromBlob(blob).toString())
         ..setAttribute('download', 'document.${fileType.extension}')
         ..click();
     } else if (UniversalPlatform.isMobile) {
       final appStorageDirectory = await getApplicationDocumentsDirectory();
 
-      final path = File(
-        '${appStorageDirectory.path}/${DateTime.now()}.${fileType.extension}',
-      );
+      final path = File('${appStorageDirectory.path}/${DateTime.now()}.${fileType.extension}');
       await path.writeAsString(result);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'This document is saved to the ${appStorageDirectory.path}',
-            ),
-          ),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('This document is saved to the ${appStorageDirectory.path}')));
       }
     } else {
       // for desktop
       final Uint8List bytes;
       if (fileType == ExportFileType.pdf) {
-        final pdf = await PdfHTMLEncoder(
-          fontFallback: [
-            await PdfGoogleFonts.notoColorEmoji(),
-            await PdfGoogleFonts.notoColorEmojiRegular(),
-          ],
-        ).convert(result);
+        final pdf = await PdfHTMLEncoder(fontFallback: [await PdfGoogleFonts.notoColorEmoji(), await PdfGoogleFonts.notoColorEmojiRegular()])
+            .convert(result);
         bytes = await pdf.save();
       } else {
         bytes = Uint8List.fromList(utf8.encode(result));
       }
 
-      final path = await FilePicker.saveFile(
-        fileName: 'document.${fileType.extension}',
-        bytes: bytes,
-      );
+      final path = await FilePicker.saveFile(fileName: 'document.${fileType.extension}', bytes: bytes);
       if (path != null) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('This document is saved to the $path'),
-            ),
-          );
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('This document is saved to the $path')));
         }
       }
     }
   }
 
   void _importFile(ExportFileType fileType) async {
-    final result = await FilePicker.pickFiles(
-      allowMultiple: false,
-      allowedExtensions: [fileType.extension],
-      type: FileType.custom,
-    );
+    final file = await FilePicker.pickFile(allowedExtensions: [fileType.extension], type: FileType.custom);
     var plainText = '';
     if (!kIsWeb) {
-      final path = result?.files.single.path;
+      final path = file?.path;
       if (path == null) {
         return;
       }
       plainText = await File(path).readAsString();
     } else {
-      final bytes = result?.files.first.bytes;
+      final bytes = file?.bytes;
       if (bytes == null) {
         return;
       }
@@ -491,7 +347,5 @@ class _HomePageState extends State<HomePage> {
 
 String generateRandomString(int len) {
   var r = Random();
-  return String.fromCharCodes(
-    List.generate(len, (index) => r.nextInt(33) + 89),
-  );
+  return String.fromCharCodes(List.generate(len, (index) => r.nextInt(33) + 89));
 }
