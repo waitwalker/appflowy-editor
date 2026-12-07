@@ -9,28 +9,18 @@ import 'package:string_validator/string_validator.dart';
 import '../../util/file_picker/file_picker_impl.dart';
 import 'base64_image.dart';
 
-enum ImageFromFileStatus {
-  notSelected,
-  selected,
-}
+enum ImageFromFileStatus { notSelected, selected }
 
 typedef OnInsertImage = void Function(String url);
 
-void showImageMenu(
-  OverlayState container,
-  EditorState editorState,
-  SelectionMenuService menuService, {
-  OnInsertImage? onInsertImage,
-}) {
+void showImageMenu(OverlayState container, EditorState editorState, SelectionMenuService menuService, {OnInsertImage? onInsertImage}) {
   menuService.dismiss();
 
   final (left, top, right, bottom) = menuService.getPosition();
 
   late final OverlayEntry imageMenuEntry;
 
-  void insertImage(
-    String url,
-  ) {
+  void insertImage(String url) {
     if (onInsertImage != null) {
       onInsertImage(url);
     } else {
@@ -141,13 +131,7 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
       padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
       decoration: BoxDecoration(
         color: widget.backgroundColor,
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 5,
-            spreadRadius: 1,
-            color: Colors.black.withValues(alpha: 0.1),
-          ),
-        ],
+        boxShadow: [BoxShadow(blurRadius: 5, spreadRadius: 1, color: Colors.black.withValues(alpha: 0.1))],
         // borderRadius: BorderRadius.circular(6.0),
       ),
       child: DefaultTabController(
@@ -179,13 +163,7 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
               ),
             ),
             Expanded(
-              child: TabBarView(
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  _buildFileTab(context),
-                  _buildUrlTab(context),
-                ],
-              ),
+              child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [_buildFileTab(context), _buildUrlTab(context)]),
             ),
           ],
         ),
@@ -211,8 +189,7 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
       cursorColor: widget.urlInputBorderColor,
       decoration: InputDecoration(
         hintText: 'URL',
-        hintStyle:
-            TextStyle(fontSize: 14.0, color: widget.uploadButtonTextColor),
+        hintStyle: TextStyle(fontSize: 14.0, color: widget.uploadButtonTextColor),
         contentPadding: const EdgeInsets.all(16.0),
         isDense: true,
         focusedBorder: OutlineInputBorder(
@@ -225,12 +202,7 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
         ),
         suffixIcon: IconButton(
           padding: const EdgeInsets.all(4.0),
-          icon: EditorSvg(
-            name: 'clear',
-            width: 24,
-            height: 24,
-            color: widget.uploadButtonTextColor,
-          ),
+          icon: EditorSvg(name: 'clear', width: 24, height: 24, color: widget.uploadButtonTextColor),
           onPressed: _textEditingController.clear,
         ),
         border: OutlineInputBorder(
@@ -242,49 +214,30 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
   }
 
   Widget _buildInvalidLinkText() {
-    return Text(
-      AppFlowyEditorL10n.current.incorrectLink,
-      style: TextStyle(color: widget.urlInvalidLinkColor, fontSize: 12),
-    );
+    return Text(AppFlowyEditorL10n.current.incorrectLink, style: TextStyle(color: widget.urlInvalidLinkColor, fontSize: 12));
   }
 
-  Widget _buildUploadButton(
-    BuildContext context,
-  ) {
+  Widget _buildUploadButton(BuildContext context) {
     return SizedBox(
       width: 170,
       height: 36,
       child: TextButton(
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.all(widget.uploadButtonColor),
-          shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.0),
-            ),
-          ),
+          shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0))),
         ),
         onPressed: () async {
           if (_imagePathOrContent != null) {
-            widget.onUpload(
-              _imagePathOrContent!,
-            );
+            widget.onUpload(_imagePathOrContent!);
           } else if (_validateUrl(_textEditingController.text)) {
-            widget.onUpload(
-              _textEditingController.text,
-            );
+            widget.onUpload(_textEditingController.text);
           } else {
             setState(() {
               isUrlValid = false;
             });
           }
         },
-        child: Text(
-          AppFlowyEditorL10n.current.upload,
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontSize: 14.0,
-          ),
-        ),
+        child: Text(AppFlowyEditorL10n.current.upload, style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 14.0)),
       ),
     );
   }
@@ -298,12 +251,7 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
         const SizedBox(height: 18.0),
         if (!isUrlValid) _buildInvalidLinkText(),
         const SizedBox(height: 18.0),
-        Align(
-          alignment: Alignment.centerRight,
-          child: _buildUploadButton(
-            context,
-          ),
-        ),
+        Align(alignment: Alignment.centerRight, child: _buildUploadButton(context)),
       ],
     );
   }
@@ -315,12 +263,7 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
         const SizedBox(height: 16.0),
         _buildFileUploadContainer(context),
         const SizedBox(height: 18.0),
-        Align(
-          alignment: Alignment.centerRight,
-          child: _buildUploadButton(
-            context,
-          ),
-        ),
+        Align(alignment: Alignment.centerRight, child: _buildUploadButton(context)),
       ],
     );
   }
@@ -339,13 +282,13 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
               withData: kIsWeb,
             );
             if (result != null && result.files.isNotEmpty) {
+              final pickedFile = result.files.first;
+              final imagePathOrContent = kIsWeb ? base64String(await pickedFile.readAsBytes()) : pickedFile.path;
+              if (!mounted) {
+                return;
+              }
               setState(() {
-                final bytes = result.files.first.bytes;
-                if (kIsWeb && bytes != null) {
-                  _imagePathOrContent = base64String(bytes);
-                } else {
-                  _imagePathOrContent = result.files.first.path;
-                }
+                _imagePathOrContent = imagePathOrContent;
               });
             }
           },
@@ -360,33 +303,16 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
                 ? Align(
                     alignment: Alignment.center,
                     child: kIsWeb
-                        ? Image.memory(
-                            dataFromBase64String(_imagePathOrContent!),
-                            fit: BoxFit.cover,
-                          )
-                        : Image.file(
-                            File(_imagePathOrContent!),
-                            fit: BoxFit.cover,
-                          ),
+                        ? Image.memory(dataFromBase64String(_imagePathOrContent!), fit: BoxFit.cover)
+                        : Image.file(File(_imagePathOrContent!), fit: BoxFit.cover),
                   )
                 : Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        EditorSvg(
-                          name: 'upload_image',
-                          width: 32,
-                          height: 32,
-                          color: widget.uploadIconColor,
-                        ),
+                        EditorSvg(name: 'upload_image', width: 32, height: 32, color: widget.uploadIconColor),
                         const SizedBox(height: 8.0),
-                        Text(
-                          AppFlowyEditorL10n.current.chooseImage,
-                          style: TextStyle(
-                            fontSize: 14.0,
-                            color: widget.uploadButtonTextColor,
-                          ),
-                        ),
+                        Text(AppFlowyEditorL10n.current.chooseImage, style: TextStyle(fontSize: 14.0, color: widget.uploadButtonTextColor)),
                       ],
                     ),
                   ),
@@ -402,9 +328,7 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
 }
 
 extension InsertImage on EditorState {
-  Future<void> insertImageNode(
-    String src,
-  ) async {
+  Future<void> insertImageNode(String src) async {
     final selection = this.selection;
     if (selection == null || !selection.isCollapsed) {
       return;
@@ -415,31 +339,15 @@ extension InsertImage on EditorState {
     }
     final transaction = this.transaction;
     // if the current node is empty paragraph, replace it with image node
-    if (node.type == ParagraphBlockKeys.type &&
-        (node.delta?.isEmpty ?? false)) {
+    if (node.type == ParagraphBlockKeys.type && (node.delta?.isEmpty ?? false)) {
       transaction
-        ..insertNode(
-          node.path,
-          imageNode(
-            url: src,
-          ),
-        )
+        ..insertNode(node.path, imageNode(url: src))
         ..deleteNode(node);
     } else {
-      transaction.insertNode(
-        node.path.next,
-        imageNode(
-          url: src,
-        ),
-      );
+      transaction.insertNode(node.path.next, imageNode(url: src));
     }
 
-    transaction.afterSelection = Selection.collapsed(
-      Position(
-        path: node.path.next,
-        offset: 0,
-      ),
-    );
+    transaction.afterSelection = Selection.collapsed(Position(path: node.path.next, offset: 0));
 
     return apply(transaction);
   }

@@ -315,10 +315,10 @@ class _HomePageState extends State<HomePage> {
       }
       plainText = await File(path).readAsString();
     } else {
-      final bytes = file?.bytes;
-      if (bytes == null) {
+      if (file == null) {
         return;
       }
+      final bytes = await file.readAsBytes();
       plainText = const Utf8Decoder().convert(bytes);
     }
 
